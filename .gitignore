@@ -1,0 +1,29 @@
+# Binaries & Archives (distributed via GitHub Releases)
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.exe
+*.msi
+*.md5
+*.apk
+*.bin
+
+# Private / Local Backups (NEVER commit)
+backup_files/
+Clash_QR/
+_release_staging/
+*.log
+installed_apps.txt
+debloated_packages.txt
+sensitive_apps_check.txt
+device_info.txt
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+.vscode/

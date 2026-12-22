@@ -1,0 +1,138 @@
+# ==============================================================================
+# Clash Meta for Android (CMFA / Mihomo) — 三星 S26 Ultra FCM 防断连参考模板
+# 适用于国行 CHC 或港版 TGY 在国内网络环境下使用自定义 YAML 配置时参考：
+#   1. 修复机场节点空闲 300 秒强制断连问题（keep-alive-idle: 15）
+#   2. 修复 Fake-IP 劫持 mtalk.google.com 导致的 FCM 握手异常
+#   3. 使用 proxy-providers 挂载订阅，避免更新订阅冲掉自定义 DNS 与 FCM 规则
+#   4. 将 FCM 心跳（5228）与 url-test 自动测速组彻底隔离
+# 使用方式：将下方 url 替换为自己的订阅链接 -> 导入 CMFA 作为“文件配置”启用。
+# ==============================================================================
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: false
+
+keep-alive-idle: 15
+keep-alive-interval: 15
+tcp-concurrent: true
+unified-delay: true
+
+find-process-mode: strict
+global-client-fingerprint: chrome
+
+proxy-providers:
+  airport:
+    type: http
+    url: "https://example.com/replace-with-your-subscription-url"
+    interval: 86400
+    path: ./proxy_providers/airport.yaml
+    health-check:
+      enable: true
+      interval: 600
+      url: https://www.gstatic.com/generate_204
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  nameserver-policy:
+    "mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "+.mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "alt1-mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "alt2-mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "alt3-mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "alt4-mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "alt5-mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "alt6-mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "alt7-mtalk.google.com": [223.5.5.5, 119.29.29.29]
+    "alt8-mtalk.google.com": [223.5.5.5, 119.29.29.29]
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "mtalk.google.com"
+    - "mtalk4.google.com"
+    - "mtalk-staging.google.com"
+    - "mtalk-dev.google.com"
+    - "+.mtalk.google.com"
+    - "alt1-mtalk.google.com"
+    - "alt2-mtalk.google.com"
+    - "alt3-mtalk.google.com"
+    - "alt4-mtalk.google.com"
+    - "alt5-mtalk.google.com"
+    - "alt6-mtalk.google.com"
+    - "alt7-mtalk.google.com"
+    - "alt8-mtalk.google.com"
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "time.*.com"
+    - "ntp.*.com"
+
+proxy-groups:
+  - name: "FCM心跳(5228)"
+    type: select
+    proxies:
+      - DIRECT
+      - "固定稳定节点"
+
+  - name: "固定稳定节点"
+    type: select
+    use:
+      - airport
+
+  - name: "节点选择"
+    type: select
+    proxies:
+      - "自动测速"
+      - "固定稳定节点"
+      - DIRECT
+
+  - name: "自动测速"
+    type: url-test
+    use:
+      - airport
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 50
+
+rules:
+  - DOMAIN,mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,mtalk4.google.com,FCM心跳(5228)
+  - DOMAIN,mtalk-staging.google.com,FCM心跳(5228)
+  - DOMAIN,mtalk-dev.google.com,FCM心跳(5228)
+  - DOMAIN-SUFFIX,mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,alt1-mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,alt2-mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,alt3-mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,alt4-mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,alt5-mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,alt6-mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,alt7-mtalk.google.com,FCM心跳(5228)
+  - DOMAIN,alt8-mtalk.google.com,FCM心跳(5228)
+  - DST-PORT,5228,FCM心跳(5228)
+  - DST-PORT,5229,FCM心跳(5228)
+  - DST-PORT,5230,FCM心跳(5228)
+
+  - DOMAIN,fcm.googleapis.com,固定稳定节点
+  - DOMAIN,firebaseinstallations.googleapis.com,固定稳定节点
+  - DOMAIN,android.apis.google.com,固定稳定节点
+  - DOMAIN,checkin.gstatic.com,固定稳定节点
+
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT
+
+  - MATCH,节点选择

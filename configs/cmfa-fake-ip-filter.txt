@@ -1,0 +1,26 @@
+# Clash Meta for Android (CMFA) - Fake-IP 过滤器参考清单
+# 注意：在港版 TGY + 开启“允许应用绕过 VPN”场景下，若订阅自带防污染 DNS 正常，
+# 建议保持「设置 → 覆写 → DNS → 策略 = 不修改」，不要强行覆盖。
+# 仅在自定义 YAML 模板或需要手工排查时使用以下条目。
+
+*.lan
+*.local
++.msftconnecttest.com
++.msftncsi.com
+mtalk.google.com
+mtalk4.google.com
+mtalk-staging.google.com
+mtalk-dev.google.com
++.mtalk.google.com
+alt1-mtalk.google.com
+alt2-mtalk.google.com
+alt3-mtalk.google.com
+alt4-mtalk.google.com
+alt5-mtalk.google.com
+alt6-mtalk.google.com
+alt7-mtalk.google.com
+alt8-mtalk.google.com
++.stun.*.*
++.stun.*.*.*
+time.*.com
+ntp.*.com
